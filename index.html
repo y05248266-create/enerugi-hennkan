@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>エネルギー変換の技術と資源 - 中学校 技術科Web教材</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome アイコン -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+            line-height: 1.7;
+            touch-action: manipulation;
+        }
+
+        /* ふりがな（ルビ） */
+        ruby rt {
+            font-size: 0.65em;
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+
+        /* スライド遷移 */
+        .slide-container { transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out; }
+        .slide-active { opacity: 1; transform: translateY(0); }
+
+        /* インタラクティブカード */
+        .card-interactive { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); touch-action: manipulation; }
+        .card-interactive:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -4px rgba(37, 99, 235, 0.16); }
+        .card-interactive:active { transform: scale(0.98); }
+
+        /* SVGアニメーション */
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; transform: scale(0.96); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        .animate-glow { transform-origin: center; animation: pulse-glow 1.8s infinite ease-in-out; }
+
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float { animation: float-slow 3s infinite ease-in-out; }
+
+        @keyframes flow-dash {
+            to { stroke-dashoffset: -24; }
+        }
+        .animate-flow {
+            stroke-dasharray: 8 4;
+            animation: flow-dash 0.8s linear infinite;
+        }
+
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-blade {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: spin-slow 4s linear infinite;
+        }
+
+        @keyframes wave-ripple {
+            0% { transform: scale(0.75); opacity: 0.9; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .animate-ripple {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: wave-ripple 1.4s infinite ease-out;
+        }
+
+        /* Chromebook向けスライダー */
+        input[type="range"] { height: 14px; touch-action: none; }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        }
+
+        button, select, a { touch-action: manipulation; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative bg-slate-50 text-slate-900">
+
+    <!-- ==================== 固定ヘッダー ==================== -->
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40 px-4 pt-1 pb-2.5 shadow-sm">
+        <!-- 上部著作権表示（薄く配置） -->
+        <div class="max-w-7xl mx-auto flex justify-end">
+            <span class="text-[11px] tracking-wider text-slate-400/70 font-medium select-none">© t-suzuki</span>
+        </div>
+
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-3">
+                <div class="bg-amber-500 text-white p-2.5 rounded-xl shadow-sm flex items-center justify-center">
+                    <i class="fa-solid fa-bolt text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl md:text-2xl font-black tracking-tight text-slate-900 flex items-center gap-2">
+                        <span>エネルギー<ruby>変換<rt>へんかん</rt></ruby>の技術と<ruby>資源<rt>しげん</rt></ruby></span>
+                        <span class="text-xs bg-blue-100 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-full font-bold hidden sm:inline-block">中学校 技術科Web教材</span>
+                    </h1>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <div class="relative">
+                    <select id="slide-select" aria-label="スライド目次" class="bg-slate-100 border-2 border-slate-300 text-sm md:text-base font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-sm max-w-[200px] sm:max-w-none">
+                        <option value="0">1. タイトル ＆ 今日の学習</option>
+                        <option value="1">2. 【学習目標】この分野で学ぶこと</option>
+                        <option value="2">3. 【資源の分類】一次エネルギーと二次エネルギー</option>
+                        <option value="3">4. 【加工と用途】エネルギー変換の全体マップ</option>
+                        <option value="4">5. 【化石燃料】石炭・石油・LNGの一長一短</option>
+                        <option value="5">6. 【再生可能エネルギー】自然の力でつくる電気</option>
+                        <option value="6">7. 【データ比較】主要国の再エネ発電比率</option>
+                        <option value="7">8. 【体験ラボ】日本の電源ベストミックス挑戦！</option>
+                        <option value="8">9. 【身近な変換】電気から光・熱・動力・信号へ</option>
+                        <option value="9">10. 【理解度チェック】確認4択クイズ</option>
+                        <option value="10">11. 【まとめ】定着チェック ＆ 学習ゲーム</option>
+                    </select>
+                </div>
+
+                <button id="fullscreen-btn" title="全画面表示の切替" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-slate-700 font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-expand text-base"></i>
+                    <span class="text-xs hidden md:inline">全画面</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== メインコンテンツ領域 (全11スライド) ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-5 flex flex-col justify-center">
+
+        <!-- ===== SLIDE 01 / 11: タイトル & 今日の学習 ===== -->
+        <section id="slide-0" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-6">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 01 / 11</span>
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">オリエンテーション</span>
+                </div>
+
+                <div class="grid md:grid-cols-5 gap-6 items-center py-2">
+                    <div class="md:col-span-3 space-y-3 text-center md:text-left">
+                        <div class="inline-block bg-amber-100 text-amber-900 border border-amber-300 text-xs md:text-sm font-bold px-3.5 py-1 rounded-full">
+                            C エネルギー<ruby>変換<rt>へんかん</rt></ruby>の技術（電気）
+                        </div>
+                        <h2 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                            エネルギー<ruby>変換<rt>へんかん</rt></ruby>の技術と<br class="hidden sm:inline"><ruby>資源<rt>しげん</rt></ruby>について理解しよう！
+                        </h2>
+                        <p class="text-slate-700 text-base md:text-lg font-medium">
+                            自然の<ruby>資源<rt>しげん</rt></ruby>がどのように加工され、私たちのくらしを支える電気・光・動力・熱に変わっているのか探検しよう！
+                        </p>
+                    </div>
+
+                    <!-- 動くSVGイラスト：太陽光・風力から発電して電球・電車へ変換 -->
+                    <div class="md:col-span-2 flex justify-center">
+                        <div class="bg-gradient-to-br from-sky-50 via-amber-50 to-emerald-50 border-2 border-amber-300 rounded-2xl p-4 w-full max-w-xs flex flex-col items-center shadow-inner">
+                            <svg viewBox="0 0 260 155" class="w-full h-36 animate-float">
+                                <!-- 太陽 -->
+                                <circle cx="48" cy="40" r="18" fill="#f59e0b" class="animate-glow"/>
+                                <circle cx="48" cy="40" r="12" fill="#fde047"/>
+                                <!-- 風車支柱と回転羽根 -->
+                                <line x1="48" y1="108" x2="48" y2="145" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                                <g class="animate-spin-blade">
+                                    <path d="M48,108 L44,82 L52,82 Z" fill="#0284c7"/>
+                                    <path d="M48,108 L70,121 L66,128 Z" fill="#0284c7"/>
+                                    <path d="M48,108 L26,121 L30,128 Z" fill="#0284c7"/>
+                                </g>
+                                <circle cx="48" cy="108" r="4" fill="#1e293b"/>
+
+                                <!-- エネルギー変換矢印（点線アニメーション） -->
+                                <path d="M76,42 L115,68" stroke="#f59e0b" stroke-width="3.5" class="animate-flow"/>
+                                <path d="M76,108 L115,82" stroke="#0284c7" stroke-width="3.5" class="animate-flow"/>
+
+                                <!-- 中央：変換・発電ボックス -->
+                                <rect x="115" y="52" width="44" height="46" rx="10" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/>
+                                <text x="137" y="81" text-anchor="middle" font-size="20" fill="#fde047">⚡</text>
+
+                                <!-- 出力矢印 -->
+                                <path d="M162,68 L198,42" stroke="#eab308" stroke-width="3.5" class="animate-flow"/>
+                                <path d="M162,82 L198,108" stroke="#10b981" stroke-width="3.5" class="animate-flow"/>
+
+                                <!-- 右上：光（LED電球） -->
+                                <circle cx="218" cy="38" r="18" fill="#fef08a" class="animate-glow"/>
+                                <circle cx="218" cy="36" r="11" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                                <rect x="213" y="46" width="10" height="7" rx="2" fill="#64748b"/>
+
+                                <!-- 右下：動力・信号 -->
+                                <rect x="198" y="96" width="42" height="28" rx="7" fill="#10b981" stroke="#065f46" stroke-width="2"/>
+                                <text x="219" y="115" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">動力・音</text>
+                            </svg>
+                            <span class="text-xs font-bold text-slate-800 bg-white px-3 py-1 rounded-full border border-slate-200 shadow-sm">
+                                ⚡ 自然の力 → 電気 → 光・動力・音へ変換
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 今日の学習ステップ（全11スライド） -->
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-blue-600"></i> 今日の学習ステップ（全11スライド）
+                    </h3>
+                    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm font-bold text-slate-700">
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
+                            <span class="bg-blue-600 text-white w-7 h-7 rounded-full flex items-center justify-center shrink-0">1</span>
+                            <span>学習目標 ＆ 一次・二次エネルギー</span>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
+                            <span class="bg-amber-600 text-white w-7 h-7 rounded-full flex items-center justify-center shrink-0">2</span>
+                            <span>化石燃料（石炭・石油・LNG）の特徴</span>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
+                            <span class="bg-emerald-600 text-white w-7 h-7 rounded-full flex items-center justify-center shrink-0">3</span>
+                            <span>再生可能エネルギー ＆ 世界比較</span>
+                        </div>
+                        <div class="bg-amber-50 border-2 border-amber-400 text-amber-950 p-3.5 rounded-xl flex items-center gap-3">
+                            <span class="bg-amber-500 text-white w-7 h-7 rounded-full flex items-center justify-center shrink-0">4</span>
+                            <span>⚡ 日本の発電ミックス体験ラボ</span>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
+                            <span class="bg-blue-600 text-white w-7 h-7 rounded-full flex items-center justify-center shrink-0">5</span>
+                            <span>身近なエネルギー変換（光・熱・動力・信号）</span>
+                        </div>
+                        <div class="bg-emerald-600 text-white p-3.5 rounded-xl flex items-center gap-3 shadow-sm">
+                            <span class="bg-white text-emerald-800 w-7 h-7 rounded-full flex items-center justify-center shrink-0">6</span>
+                            <span>✅ 理解度4択クイズ ＆ 学習ゲーム</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 02 / 11: 【学習目標】この分野で学ぶこと ===== -->
+        <section id="slide-1" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-6">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 02 / 11</span>
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">学習目標 ＆ 分野の概要</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-3">
+                    <i class="fa-solid fa-bullseye text-blue-600"></i> 今日の学習ゴール（めあて）
+                </h2>
+
+                <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-4 text-center">
+                    <p class="text-base md:text-xl font-black text-blue-950">
+                        🎯 【目標】私たちが普段使っているエネルギーへの理解を深め、技術の知識・<ruby>技能<rt>ぎのう</rt></ruby>を向上しよう
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <p class="text-sm md:text-base font-bold text-slate-700">
+                        これから学習する<strong>「C エネルギー変換の技術（電気）」</strong>は、<ruby>超<rt>ちょう</rt></ruby>エネルギー消費社会を生き抜くために欠かせない3つの力を育てます。
+                    </p>
+
+                    <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 flex items-center space-x-4">
+                        <div class="bg-blue-600 text-white font-black rounded-xl px-4 py-2.5 text-base shrink-0">柱 1</div>
+                        <div class="flex-grow">
+                            <h3 class="font-bold text-lg md:text-xl text-slate-900">基礎的な知識・理解の学習</h3>
+                            <p class="text-slate-700 text-sm md:text-base mt-1">エネルギー変換技術や電気機器の仕組み、エネルギー資源と環境問題について深く理解しよう。</p>
+                        </div>
+                        <div class="hidden sm:flex text-3xl text-blue-600">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 flex items-center space-x-4">
+                        <div class="bg-amber-500 text-white font-black rounded-xl px-4 py-2.5 text-base shrink-0">柱 2</div>
+                        <div class="flex-grow">
+                            <h3 class="font-bold text-lg md:text-xl text-slate-900"><ruby>工作<rt>こうさく</rt></ruby>スキルの向上</h3>
+                            <p class="text-slate-700 text-sm md:text-base mt-1">はんだづけや回路の組み立てを通して、正確に電気機器を製作する技能を身につけよう。</p>
+                        </div>
+                        <div class="hidden sm:flex text-3xl text-amber-500">
+                            <i class="fa-solid fa-screwdriver-wrench"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 flex items-center space-x-4">
+                        <div class="bg-emerald-600 text-white font-black rounded-xl px-4 py-2.5 text-base shrink-0">柱 3</div>
+                        <div class="flex-grow">
+                            <h3 class="font-bold text-lg md:text-xl text-slate-900">安全に機器を取り扱う知識や態度</h3>
+                            <p class="text-slate-700 text-sm md:text-base mt-1">感電や火災、やけどなどの危険を予知し、安全に電気機器を管理・活用する態度を育てよう。</p>
+                        </div>
+                        <div class="hidden sm:flex text-3xl text-emerald-600">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 03 / 11: 【資源の分類】一次エネルギーと二次エネルギー ===== -->
+        <section id="slide-2" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-5">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 03 / 11</span>
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">エネルギー資源の分類</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-blue-600"></i> 一次エネルギーと二次エネルギー
+                </h2>
+
+                <!-- 用語ポイント -->
+                <div class="bg-slate-100 border border-slate-300 rounded-xl p-4 text-sm md:text-base font-bold text-slate-800">
+                    💡 <strong>エネルギー</strong>とは「仕事をする能力」のこと。熱や電気などに形を変えて（<strong>エネルギー<ruby>変換<rt>へんかん</rt></ruby></strong>）利用しており、そのもとになるものを<strong>エネルギー<ruby>資源<rt>しげん</rt></ruby></strong>といいます。
+                </div>
+
+                <!-- 比較カード -->
+                <div class="grid md:grid-cols-11 gap-4 items-stretch">
+                    <!-- 一次エネルギー -->
+                    <div class="md:col-span-5 bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <span class="bg-amber-500 text-white text-xs font-black px-3 py-1 rounded-full">もとになる自然の資源</span>
+                            <h3 class="text-xl md:text-2xl font-black text-amber-950"><ruby>一次<rt>いちじ</rt></ruby>エネルギー</h3>
+                            <p class="text-sm md:text-base font-bold text-slate-700">自然から直接得られるエネルギー資源</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-3.5 border border-amber-200 space-y-2 text-sm md:text-base font-bold text-slate-800">
+                            <div class="flex items-start gap-2">
+                                <span class="text-amber-600">🔥</span>
+                                <span><strong><ruby>化石燃料<rt>かせきねんりょう</rt></ruby></strong>：石炭・石油・天然ガス</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="text-emerald-600">🌿</span>
+                                <span><strong>再生可能エネルギー</strong>：太陽光・水力・風力・地熱など</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 中央矢印アニメーション -->
+                    <div class="md:col-span-1 flex flex-col items-center justify-center py-2">
+                        <svg viewBox="0 0 60 60" class="w-12 h-12 rotate-90 md:rotate-0">
+                            <path d="M6,30 L42,30" stroke="#2563eb" stroke-width="5" class="animate-flow"/>
+                            <polygon points="40,18 56,30 40,42" fill="#2563eb"/>
+                        </svg>
+                        <span class="text-xs font-black text-blue-700">変換・加工</span>
+                    </div>
+
+                    <!-- 二次エネルギー -->
+                    <div class="md:col-span-5 bg-blue-50 border-2 border-blue-400 rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <span class="bg-blue-600 text-white text-xs font-black px-3 py-1 rounded-full">使いやすく加工したもの</span>
+                            <h3 class="text-xl md:text-2xl font-black text-blue-950"><ruby>二次<rt>にじ</rt></ruby>エネルギー</h3>
+                            <p class="text-sm md:text-base font-bold text-slate-700">一次エネルギーを利用しやすく加工したもの</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-3.5 border border-blue-200 space-y-1.5 text-sm md:text-base font-bold text-slate-800">
+                            <div>⚡ <strong>電気</strong>（発電所でつくられたもの）</div>
+                            <div>🔥 <strong>都市ガス</strong>（天然ガスを加工したもの）</div>
+                            <div>⛽ <strong>ガソリン・灯油</strong>（石油を精製したもの）</div>
+                            <div>⚛️ <strong>原子力</strong>（人間によって作ったエネルギー）</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 04 / 11: 【加工と用途】エネルギー変換の全体マップ ===== -->
+        <section id="slide-3" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-4">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 04 / 11</span>
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">変換ルート図解</span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-route text-blue-600"></i> 一次エネルギーから家庭の用途までの流れ
+                    </h2>
+                    <span class="text-xs md:text-sm font-bold bg-amber-100 text-amber-950 px-3 py-1 rounded-full border border-amber-300">
+                        👇 ルートボタンを押して流れをハイライトしよう
+                    </span>
+                </div>
+
+                <!-- ルート選択ボタン -->
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="highlightRoute('all')" id="route-btn-all" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-black text-xs md:text-sm shadow">
+                        すべて表示
+                    </button>
+                    <button type="button" onclick="highlightRoute('gas')" id="route-btn-gas" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-800 border border-slate-300 font-black text-xs md:text-sm">
+                        🔥 ガスルート
+                    </button>
+                    <button type="button" onclick="highlightRoute('oil')" id="route-btn-oil" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-lime-100 text-slate-800 border border-slate-300 font-black text-xs md:text-sm">
+                        ⛽ 石油精製ルート
+                    </button>
+                    <button type="button" onclick="highlightRoute('elec')" id="route-btn-elec" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-800 border border-slate-300 font-black text-xs md:text-sm">
+                        ⚡ 電力ルート（火力・再エネ）
+                    </button>
+                </div>
+
+                <!-- Wordのフロー図を再現したインタラクティブSVG -->
+                <div class="bg-slate-50 p-3 rounded-2xl border-2 border-slate-300">
+                    <svg viewBox="0 0 720 275" class="w-full h-56 md:h-64">
+                        <!-- 4列背景フレーム -->
+                        <rect x="8" y="8" width="150" height="260" rx="12" fill="#f59e0b"/>
+                        <text x="83" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">一次エネルギー</text>
+
+                        <rect x="195" y="8" width="155" height="260" rx="12" fill="#99f6e4"/>
+                        <text x="272" y="28" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">一次 ⇒ 二次エネルギー</text>
+
+                        <rect x="385" y="8" width="150" height="260" rx="12" fill="#bae6fd"/>
+                        <text x="460" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">二次エネルギー</text>
+
+                        <rect x="565" y="8" width="147" height="260" rx="12" fill="#e2e8f0"/>
+                        <text x="638" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">用途（くらし）</text>
+
+                        <!-- 接続線（アニメーション） -->
+                        <g id="flow-lines-gas">
+                            <path d="M148,68 L205,62" stroke="#f59e0b" stroke-width="4" class="animate-flow"/>
+                            <path d="M340,62 L395,68" stroke="#0284c7" stroke-width="4" class="animate-flow"/>
+                            <path d="M525,68 L572,68" stroke="#0284c7" stroke-width="4" class="animate-flow"/>
+                        </g>
+                        <g id="flow-lines-oil">
+                            <path d="M148,82 L205,118" stroke="#f59e0b" stroke-width="4" class="animate-flow"/>
+                            <path d="M340,118 L395,142" stroke="#65a30d" stroke-width="4" class="animate-flow"/>
+                            <path d="M525,132 L572,124" stroke="#65a30d" stroke-width="4" class="animate-flow"/>
+                            <path d="M525,152 L572,168" stroke="#65a30d" stroke-width="4" class="animate-flow"/>
+                        </g>
+                        <g id="flow-lines-elec">
+                            <path d="M148,96 L205,174" stroke="#f59e0b" stroke-width="4" class="animate-flow"/>
+                            <path d="M148,150 L205,174" stroke="#f59e0b" stroke-width="4" class="animate-flow"/>
+                            <path d="M148,225 L205,232" stroke="#f59e0b" stroke-width="4" class="animate-flow"/>
+                            <path d="M340,176 L395,215" stroke="#0284c7" stroke-width="4" class="animate-flow"/>
+                            <path d="M340,232 L395,228" stroke="#0284c7" stroke-width="4" class="animate-flow"/>
+                            <path d="M525,222 L572,222" stroke="#0284c7" stroke-width="4" class="animate-flow"/>
+                        </g>
+
+                        <!-- 1列目ボックス -->
+                        <rect x="18" y="40" width="130" height="65" rx="8" fill="#ffffff"/>
+                        <text x="83" y="77" text-anchor="middle" font-size="12" font-weight="900" fill="#1e293b">石油・天然ガス</text>
+
+                        <rect x="18" y="115" width="130" height="65" rx="8" fill="#ffffff"/>
+                        <text x="83" y="152" text-anchor="middle" font-size="12" font-weight="900" fill="#1e293b">石炭</text>
+
+                        <rect x="18" y="190" width="130" height="68" rx="8" fill="#ffffff"/>
+                        <text x="83" y="229" text-anchor="middle" font-size="12" font-weight="900" fill="#1e293b">太陽光・水・風</text>
+
+                        <!-- 2列目ボックス -->
+                        <rect x="205" y="38" width="135" height="48" rx="8" fill="#ffffff"/>
+                        <text x="272" y="67" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">ガスプラント</text>
+
+                        <rect x="205" y="94" width="135" height="48" rx="8" fill="#ffffff"/>
+                        <text x="272" y="123" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">製油所</text>
+
+                        <rect x="205" y="150" width="135" height="48" rx="8" fill="#ffffff"/>
+                        <text x="272" y="179" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">火力発電所</text>
+
+                        <rect x="205" y="206" width="135" height="52" rx="8" fill="#ffffff"/>
+                        <text x="272" y="236" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">太陽光・水力・風力発電所</text>
+
+                        <!-- 3列目ボックス -->
+                        <rect x="395" y="40" width="130" height="56" rx="8" fill="#ffffff"/>
+                        <text x="460" y="72" text-anchor="middle" font-size="11" font-weight="900" fill="#0369a1">プロパン・都市ガス</text>
+
+                        <rect x="395" y="106" width="130" height="72" rx="8" fill="#ecfccb" stroke="#84cc16" stroke-width="2"/>
+                        <text x="460" y="140" text-anchor="middle" font-size="10" font-weight="900" fill="#365314">灯油・ガソリン</text>
+                        <text x="460" y="156" text-anchor="middle" font-size="10" font-weight="900" fill="#365314">軽油・ナフサなど</text>
+
+                        <rect x="395" y="188" width="130" height="70" rx="8" fill="#ffffff"/>
+                        <text x="460" y="228" text-anchor="middle" font-size="13" font-weight="900" fill="#1d4ed8">⚡ 電力</text>
+
+                        <!-- 4列目ボックス -->
+                        <rect x="572" y="40" width="133" height="56" rx="8" fill="#ffffff"/>
+                        <text x="638" y="72" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">キッチン・ストーブ・風呂</text>
+
+                        <rect x="572" y="104" width="133" height="36" rx="8" fill="#ffffff"/>
+                        <text x="638" y="126" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">車・ストーブ</text>
+
+                        <rect x="572" y="146" width="133" height="38" rx="8" fill="#ffffff"/>
+                        <text x="638" y="169" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">衣服・プラスチック</text>
+
+                        <rect x="572" y="190" width="133" height="68" rx="8" fill="#ffffff"/>
+                        <text x="638" y="228" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">照明・EV・家電製品</text>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 05 / 11: 【化石燃料】石炭・石油・LNGの一長一短 ===== -->
+        <section id="slide-4" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-5">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 05 / 11</span>
+                    <span class="bg-amber-50 text-amber-800 border border-amber-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">化石燃料の特徴</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-fire-flame-simple text-amber-600"></i> <ruby>化石燃料<rt>かせきねんりょう</rt></ruby>の<ruby>一長一短<rt>いっちょういったん</rt></ruby>
+                </h2>
+
+                <!-- 比較テーブル -->
+                <div class="overflow-x-auto rounded-2xl border-2 border-slate-300 shadow-sm">
+                    <table class="w-full text-left border-collapse text-sm md:text-base">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-3.5 w-1/4">種類</th>
+                                <th class="p-3.5 bg-rose-600 w-3/8">⭕ メリット（長所）</th>
+                                <th class="p-3.5 bg-teal-700 w-3/8">⚠️ デメリット（短所）</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-300 font-bold">
+                            <tr>
+                                <td class="p-4 bg-stone-100 text-slate-900">
+                                    <div class="text-lg font-black">🪨 <ruby>石炭<rt>せきたん</rt></ruby></div>
+                                </td>
+                                <td class="p-4 bg-rose-50/70 text-slate-800">・燃料費が安い</td>
+                                <td class="p-4 bg-teal-50/70 text-slate-800">・発電時の CO₂ 排出量が多い</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 bg-amber-100/70 text-slate-900">
+                                    <div class="text-lg font-black">🛢️ <ruby>石油<rt>せきゆ</rt></ruby></div>
+                                </td>
+                                <td class="p-4 bg-rose-50/70 text-slate-800">・<ruby>調達<rt>ちょうたつ</rt></ruby>の柔軟性が高い（機動的な調達ができる）</td>
+                                <td class="p-4 bg-teal-50/70 text-slate-800">・燃料費が高い</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 bg-orange-100/70 text-slate-900">
+                                    <div class="text-lg font-black">🌐 LNG</div>
+                                    <div class="text-xs text-slate-600">（<ruby>液化天然<rt>えきかてんねん</rt></ruby>ガス）</div>
+                                </td>
+                                <td class="p-4 bg-rose-50/70 text-slate-800">・化石燃料の中では発電時の CO₂ 排出量が少ない</td>
+                                <td class="p-4 bg-teal-50/70 text-slate-800">
+                                    ・長期間大量に保存することが難しい<br>
+                                    ・調達の柔軟性が低い
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 text-sm md:text-base font-bold text-rose-950 flex items-center gap-3">
+                    <i class="fa-solid fa-triangle-exclamation text-rose-600 text-2xl shrink-0"></i>
+                    <span>
+                        化石燃料は地中に<ruby>埋蔵<rt>まいぞう</rt></ruby>された限りある資源のため<strong>将来なくなるおそれ</strong>があり、燃焼時の CO₂ 排出が<strong>地球温暖化</strong>につながります。
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 06 / 11: 【再生可能エネルギー】自然の力でつくる電気 ===== -->
+        <section id="slide-5" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-5">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 06 / 11</span>
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">再生可能エネルギー</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-seedling text-emerald-600"></i> <ruby>再生可能<rt>さいせいかのう</rt></ruby>エネルギーとは？
+                </h2>
+
+                <div class="bg-amber-400 text-slate-950 p-4 rounded-2xl text-center font-black text-base md:text-lg shadow-sm">
+                    石油や石炭・原子力ではなく、自然の力でつくる<ruby>永続的<rt>えいぞくてき</rt></ruby>に利用可能なエネルギー！
+                </div>
+
+                <!-- 5種類の再生可能エネルギー（タップで詳細表示） -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <button type="button" onclick="selectRenewInfo(0)" class="bg-orange-50 hover:bg-orange-100 border-2 border-orange-300 rounded-2xl p-4 text-center card-interactive space-y-1.5">
+                        <div class="text-4xl animate-glow">☀️</div>
+                        <div class="font-black text-orange-900 text-base">太陽の光</div>
+                        <div class="text-xs font-bold text-orange-700">太陽光発電</div>
+                    </button>
+
+                    <button type="button" onclick="selectRenewInfo(1)" class="bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 rounded-2xl p-4 text-center card-interactive space-y-1.5">
+                        <div class="text-4xl">🌬️</div>
+                        <div class="font-black text-sky-900 text-base">風の力</div>
+                        <div class="text-xs font-bold text-sky-700">風力発電</div>
+                    </button>
+
+                    <button type="button" onclick="selectRenewInfo(2)" class="bg-amber-50 hover:bg-amber-100 border-2 border-amber-400 rounded-2xl p-4 text-center card-interactive space-y-1.5">
+                        <div class="text-4xl">♨️</div>
+                        <div class="font-black text-amber-950 text-base">地球の熱</div>
+                        <div class="text-xs font-bold text-amber-800">地熱発電</div>
+                    </button>
+
+                    <button type="button" onclick="selectRenewInfo(3)" class="bg-lime-50 hover:bg-lime-100 border-2 border-lime-400 rounded-2xl p-4 text-center card-interactive space-y-1.5">
+                        <div class="text-4xl">🌲</div>
+                        <div class="font-black text-lime-950 text-base">植物・ゴミ等</div>
+                        <div class="text-xs font-bold text-lime-800">バイオマス</div>
+                    </button>
+
+                    <button type="button" onclick="selectRenewInfo(4)" class="col-span-2 sm:col-span-1 bg-cyan-50 hover:bg-cyan-100 border-2 border-cyan-300 rounded-2xl p-4 text-center card-interactive space-y-1.5">
+                        <div class="text-4xl">💧</div>
+                        <div class="font-black text-cyan-900 text-base">川の流れの力</div>
+                        <div class="text-xs font-bold text-cyan-700">水力発電</div>
+                    </button>
+                </div>
+
+                <!-- タップ解説パネル + 参考動画リンク -->
+                <div class="bg-slate-800 text-white rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div id="renew-title" class="text-base md:text-lg font-black text-amber-300">☀️ 太陽の光（太陽光発電）</div>
+                        <p id="renew-desc" class="text-xs md:text-sm text-slate-200">
+                            太陽電池（ソーラーパネル）を使って、太陽の光エネルギーを直接電気エネルギーに変換します。住宅の屋根にも設置しやすい発電方法です。
+                        </p>
+                    </div>
+                    <a href="https://www.youtube.com/watch?v=AACXFMa_15w" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-rose-600 hover:bg-rose-500 text-white font-black px-4 py-2.5 rounded-xl text-xs md:text-sm flex items-center gap-2 shadow">
+                        <i class="fa-brands fa-youtube text-lg"></i> 参考動画を見る
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 07 / 11: 【データ比較】主要国の再生可能エネルギー発電比率 ===== -->
+        <section id="slide-6" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-4">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 07 / 11</span>
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">世界との比較データ</span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-column text-blue-600"></i> 主要国の発電電力量に占める割合（％）
+                    </h2>
+                    <span class="text-xs text-slate-500 font-bold">出典：資源エネルギー庁「日本のエネルギー2022」</span>
+                </div>
+
+                <!-- Chart.js 積み上げ棒グラフ（1箇所目のグラフ） -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-300">
+                    <div class="h-64 md:h-72 relative bg-white p-3 rounded-xl border border-slate-200">
+                        <canvas id="country-energy-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3 text-xs md:text-sm font-bold">
+                    <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-3.5 text-amber-950">
+                        🇯🇵 <strong>日本の特徴</strong>：再エネ比率は <strong>20.2%</strong> と主要国の中で低め。<strong>化石燃料（72.8%）</strong>への依存度が高いことが課題です。
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-3.5 text-emerald-950">
+                        🌍 <strong>世界の動き</strong>：カナダ（67.9%・水力豊富）やドイツ・イギリス（約43%・風力や太陽光）は再エネの割合が大きく伸びています。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 08 / 11: 【体験シミュレーター】日本の電源ベストミックス体験ラボ ===== -->
+        <section id="slide-7" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-4">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 08 / 11</span>
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">体験シミュレーター</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-blue-600"></i> 日本の発電ベストミックス体験ラボ
+                    </h2>
+                    <span class="text-xs md:text-sm font-bold bg-blue-50 text-blue-800 px-3 py-1 rounded-lg border border-blue-200">
+                        ⚡ 再エネと化石燃料の割合を変えて「CO₂排出」と「電気代コスト」を比べよう！
+                    </span>
+                </div>
+
+                <div class="grid md:grid-cols-12 gap-4 items-stretch">
+                    <!-- 左：リアルタイム環境・コストメーターSVG -->
+                    <div class="md:col-span-6 bg-slate-900 rounded-2xl p-4 flex flex-col justify-between border-2 border-slate-700 text-white space-y-3">
+                        <div id="mix-status-banner" class="bg-amber-500/20 border border-amber-400 text-amber-200 text-xs md:text-sm font-bold px-3 py-2 rounded-xl text-center">
+                            📊 現在の日本（2021年度）：化石燃料73%・再エネ20%・原子力7%
+                        </div>
+
+                        <svg viewBox="0 0 380 150" class="w-full h-36">
+                            <!-- 工場・火力発電所の煙（CO2量で濃さ変化） -->
+                            <rect x="35" y="75" width="75" height="55" rx="6" fill="#475569"/>
+                            <rect x="50" y="45" width="14" height="30" fill="#64748b"/>
+                            <rect x="80" y="45" width="14" height="30" fill="#64748b"/>
+                            <circle id="sim-co2-cloud1" cx="65" cy="30" r="14" fill="#94a3b8" opacity="0.75"/>
+                            <circle id="sim-co2-cloud2" cx="92" cy="22" r="17" fill="#cbd5e1" opacity="0.75"/>
+                            <text x="72" y="144" text-anchor="middle" font-size="11" font-weight="900" fill="#fca5a5">CO₂排出量</text>
+
+                            <!-- 再エネアイコン（太陽＆風車） -->
+                            <circle id="sim-sun-glow" cx="205" cy="48" r="22" fill="#facc15" opacity="0.4"/>
+                            <circle cx="205" cy="48" r="14" fill="#f59e0b"/>
+                            <line x1="255" y1="88" x2="255" y2="128" stroke="#cbd5e1" stroke-width="4"/>
+                            <g class="animate-spin-blade">
+                                <path d="M255,88 L251,62 L259,62 Z" fill="#38bdf8"/>
+                                <path d="M255,88 L277,101 L273,108 Z" fill="#38bdf8"/>
+                                <path d="M255,88 L233,101 L237,108 Z" fill="#38bdf8"/>
+                            </g>
+                            <text x="230" y="144" text-anchor="middle" font-size="11" font-weight="900" fill="#86efac">再エネ比率</text>
+
+                            <!-- 安定供給バッジ -->
+                            <rect x="295" y="34" width="75" height="84" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="332" y="56" text-anchor="middle" font-size="10" font-weight="bold" fill="#94a3b8">合計割合</text>
+                            <text id="sim-total-pct" x="332" y="84" text-anchor="middle" font-size="20" font-weight="900" fill="#38bdf8">100%</text>
+                            <text id="sim-stability-text" x="332" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#86efac">安定供給OK</text>
+                        </svg>
+
+                        <div class="flex flex-wrap justify-center gap-2 text-xs">
+                            <button type="button" onclick="setMixPreset(20, 73, 7)" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-3 py-1.5 rounded-xl">
+                                🇯🇵 現在の日本 (20/73/7)
+                            </button>
+                            <button type="button" onclick="setMixPreset(44, 45, 11)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3 py-1.5 rounded-xl">
+                                🇩🇪 ドイツ並み (44/45/11)
+                            </button>
+                            <button type="button" onclick="setMixPreset(60, 25, 15)" class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-black px-3 py-1.5 rounded-xl">
+                                🌱 未来の目標 (60/25/15)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 右：スライダー＆Chart.jsリアルタイム指標グラフ（2箇所目のグラフ） -->
+                    <div class="md:col-span-6 flex flex-col justify-between gap-3">
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-300 space-y-2.5">
+                            <div>
+                                <div class="flex justify-between text-xs md:text-sm font-black text-amber-700">
+                                    <span>☀️ 再生可能エネルギー:</span>
+                                    <span id="mix-renew-label">20 %</span>
+                                </div>
+                                <input type="range" id="mix-renew-slider" min="0" max="100" step="1" value="20" class="w-full bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs md:text-sm font-black text-rose-700">
+                                    <span>🔥 化石燃料（石炭・石油・LNG）:</span>
+                                    <span id="mix-fossil-label">73 %</span>
+                                </div>
+                                <input type="range" id="mix-fossil-slider" min="0" max="100" step="1" value="73" class="w-full bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs md:text-sm font-black text-emerald-700">
+                                    <span>⚛️ 原子力:</span>
+                                    <span id="mix-nuclear-label">7 %</span>
+                                </div>
+                                <input type="range" id="mix-nuclear-slider" min="0" max="100" step="1" value="7" class="w-full bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex-grow flex flex-col justify-center">
+                            <div class="text-xs font-bold text-slate-600 text-center mb-1">📈 CO₂排出指数・コスト指数・天候影響度（リアルタイム変化）</div>
+                            <div class="h-32 relative">
+                                <canvas id="mix-impact-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 09 / 11: 【身近な変換】電気から光・熱・動力・信号へ ===== -->
+        <section id="slide-8" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-5">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 09 / 11</span>
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">身近なエネルギー変換</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-split-up-and-left text-blue-600"></i> 電気エネルギーから4つのエネルギーへの変換
+                </h2>
+
+                <p class="text-sm md:text-base font-bold text-slate-700">
+                    私たちの身の回りの電気機器は、電気エネルギーを次の<strong>4つのエネルギー</strong>に変換して働いています。カードを<strong>タップ</strong>して仕組みを確かめよう！
+                </p>
+
+                <!-- 4つの変換先インタラクティブカード -->
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <!-- 1. 光 -->
+                    <button type="button" onclick="this.classList.toggle('ring-4'); this.classList.toggle('ring-yellow-400');" class="text-left bg-yellow-50/80 border-2 border-yellow-400 rounded-2xl p-5 card-interactive flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-yellow-400 text-slate-950 flex items-center justify-center text-3xl shrink-0 shadow animate-glow">
+                            💡
+                        </div>
+                        <div class="space-y-1">
+                            <span class="bg-yellow-500 text-slate-950 text-xs font-black px-2.5 py-0.5 rounded-full">電気 ➔ 光エネルギー</span>
+                            <h3 class="text-xl font-black text-slate-900">照明・LEDライト</h3>
+                            <p class="text-xs md:text-sm text-slate-700 font-bold">LED電球や部屋の照明、懐中電灯など、電気を光に変えて明るく照らします。</p>
+                        </div>
+                    </button>
+
+                    <!-- 2. 熱 -->
+                    <button type="button" onclick="this.classList.toggle('ring-4'); this.classList.toggle('ring-rose-400');" class="text-left bg-rose-50/80 border-2 border-rose-400 rounded-2xl p-5 card-interactive flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-3xl shrink-0 shadow">
+                            🔥
+                        </div>
+                        <div class="space-y-1">
+                            <span class="bg-rose-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">電気 ➔ 熱エネルギー</span>
+                            <h3 class="text-xl font-black text-slate-900">電気ストーブ・炊飯器</h3>
+                            <p class="text-xs md:text-sm text-slate-700 font-bold">電熱線などに電気を流して熱に変え、部屋を暖めたり料理をしたりします。</p>
+                        </div>
+                    </button>
+
+                    <!-- 3. 動力 -->
+                    <button type="button" onclick="this.classList.toggle('ring-4'); this.classList.toggle('ring-emerald-400');" class="text-left bg-emerald-50/80 border-2 border-emerald-400 rounded-2xl p-5 card-interactive flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-3xl shrink-0 shadow">
+                            🚆
+                        </div>
+                        <div class="space-y-1">
+                            <span class="bg-emerald-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">電気 ➔ 動力（運動エネルギー）</span>
+                            <h3 class="text-xl font-black text-slate-900">電車・扇風機・洗濯機</h3>
+                            <p class="text-xs md:text-sm text-slate-700 font-bold">モーターを使って電気を回転する力に変え、乗り物や羽根を動かします。</p>
+                        </div>
+                    </button>
+
+                    <!-- 4. 信号 -->
+                    <button type="button" onclick="this.classList.toggle('ring-4'); this.classList.toggle('ring-sky-400');" class="text-left bg-sky-50/80 border-2 border-sky-400 rounded-2xl p-5 card-interactive flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-3xl shrink-0 shadow">
+                            🔊
+                        </div>
+                        <div class="space-y-1">
+                            <span class="bg-sky-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">電気 ➔ 信号（音・映像・通信）</span>
+                            <h3 class="text-xl font-black text-slate-900">スピーカー・スマホ・テレビ</h3>
+                            <p class="text-xs md:text-sm text-slate-700 font-bold">電気信号を音や映像・電波に変えて、音楽を鳴らしたり情報を伝えたりします。</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 10 / 11: 【理解度チェック】確認4択クイズ ===== -->
+        <section id="slide-9" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-6">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 10 / 11</span>
+                    <span class="bg-amber-50 text-amber-800 border border-amber-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">確認クイズ</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-question text-blue-600"></i> 理解度チェック4択クイズ（全4問）
+                </h2>
+
+                <div id="quiz-box" class="space-y-5">
+                    <div class="flex justify-between items-center text-sm text-slate-600 border-b border-slate-200 pb-2">
+                        <span id="quiz-progress-text" class="font-bold">問題 1 / 4</span>
+                        <span id="quiz-score-live" class="font-bold text-blue-600">現在のスコア: 0 点</span>
+                    </div>
+
+                    <h3 id="quiz-question" class="text-lg md:text-2xl font-bold text-slate-900 leading-snug">
+                        質問を読み込み中...
+                    </h3>
+
+                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+                    <div id="quiz-explanation" class="hidden p-4 rounded-xl border-2 text-base font-medium"></div>
+
+                    <div class="text-right">
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3.5 rounded-xl shadow text-base transition">
+                            次の問題へ ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- クイズ結果画面 -->
+                <div id="quiz-result-box" class="hidden space-y-6 text-center">
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+                        <h3 class="text-2xl md:text-3xl font-bold text-slate-900">🎉 クイズ終了！結果発表</h3>
+                        <p id="quiz-final-score" class="text-3xl md:text-4xl font-black text-blue-600">4 問中 4 問 正解！ (100点)</p>
+
+                        <div class="max-w-xs mx-auto h-48 relative">
+                            <canvas id="quiz-chart"></canvas>
+                        </div>
+
+                        <p id="quiz-feedback-msg" class="text-base md:text-lg font-bold text-slate-800">素晴らしい！エネルギー資源とエネルギー変換の仕組みをしっかり理解できていますね！</p>
+
+                        <div class="pt-2 flex flex-wrap justify-center gap-3">
+                            <button onclick="restartQuiz()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-6 py-3 rounded-xl text-base transition border border-slate-300">
+                                もう一度挑戦する
+                            </button>
+                            <button onclick="nextSlide()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-7 py-3 rounded-xl text-base transition shadow">
+                                今日のまとめ ＆ 学習ゲームへ ›
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 11 / 11: 【まとめ】定着チェック ＆ 学習ゲーム導線 ===== -->
+        <section id="slide-10" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-6">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 11 / 11</span>
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">まとめ・発展学習ゲーム</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-flag-checkered text-emerald-600"></i> 今日のまとめ ＆ エネルギー変換ゲームに挑戦！
+                </h2>
+
+                <!-- 今日の3大ポイント -->
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50/60 border-2 border-blue-200 p-4 rounded-2xl space-y-1.5">
+                        <span class="bg-blue-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">まとめ ①</span>
+                        <h3 class="font-black text-slate-900 text-base md:text-lg">一次と二次エネルギー</h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                            自然から得られるのが<strong>一次エネルギー</strong>（石炭・石油・太陽光など）、加工して使いやすくしたのが<strong>二次エネルギー</strong>（電気・都市ガス・ガソリンなど）です。
+                        </p>
+                    </div>
+                    <div class="bg-amber-50/60 border-2 border-amber-200 p-4 rounded-2xl space-y-1.5">
+                        <span class="bg-amber-500 text-white text-xs font-black px-2.5 py-0.5 rounded-full">まとめ ②</span>
+                        <h3 class="font-black text-slate-900 text-base md:text-lg">化石燃料と再エネ</h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                            化石燃料は枯渇やCO₂排出の課題があるため、太陽・風・水・地熱・バイオマスなどの<strong>再生可能エネルギー</strong>の活用が世界中で進んでいます。
+                        </p>
+                    </div>
+                    <div class="bg-emerald-50/60 border-2 border-emerald-200 p-4 rounded-2xl space-y-1.5">
+                        <span class="bg-emerald-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">まとめ ③</span>
+                        <h3 class="font-black text-slate-900 text-base md:text-lg">身近なエネルギー変換</h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                            電気機器は、電気エネルギーを<strong>「光」「熱」「動力」「信号」</strong>に効率よく変換して、私たちのくらしを豊かにしています。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- タップして完了できるセルフチェックリスト -->
+                <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 space-y-2.5">
+                    <p class="text-sm font-bold text-slate-700">
+                        👇 理解できた項目を<strong>タップしてチェック</strong>しよう！
+                    </p>
+                    <div class="grid sm:grid-cols-2 gap-2.5" id="checklist-grid">
+                        <button type="button" onclick="toggleCheckItem(this)" class="check-item text-left bg-white hover:bg-emerald-50 border-2 border-slate-300 rounded-xl p-3 font-bold text-slate-800 flex items-center gap-3 transition text-xs md:text-sm">
+                            <i class="fa-regular fa-square text-xl text-slate-400 check-icon"></i>
+                            <span>① 一次エネルギーと二次エネルギーの違いを説明できる</span>
+                        </button>
+                        <button type="button" onclick="toggleCheckItem(this)" class="check-item text-left bg-white hover:bg-emerald-50 border-2 border-slate-300 rounded-xl p-3 font-bold text-slate-800 flex items-center gap-3 transition text-xs md:text-sm">
+                            <i class="fa-regular fa-square text-xl text-slate-400 check-icon"></i>
+                            <span>② 石炭・石油・LNGそれぞれのメリット・デメリットがわかる</span>
+                        </button>
+                        <button type="button" onclick="toggleCheckItem(this)" class="check-item text-left bg-white hover:bg-emerald-50 border-2 border-slate-300 rounded-xl p-3 font-bold text-slate-800 flex items-center gap-3 transition text-xs md:text-sm">
+                            <i class="fa-regular fa-square text-xl text-slate-400 check-icon"></i>
+                            <span>③ 5種類の再生可能エネルギーと日本の割合（20.2%）を知っている</span>
+                        </button>
+                        <button type="button" onclick="toggleCheckItem(this)" class="check-item text-left bg-white hover:bg-emerald-50 border-2 border-slate-300 rounded-xl p-3 font-bold text-slate-800 flex items-center gap-3 transition text-xs md:text-sm">
+                            <i class="fa-regular fa-square text-xl text-slate-400 check-icon"></i>
+                            <span>④ 身近な家電が「光・熱・動力・信号」のどれに変えているかわかる</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 発展学習：Word記載のWebゲーム2本への導線 -->
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-5 rounded-2xl text-white shadow-lg space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-black bg-yellow-400 text-slate-950 px-3 py-0.5 rounded-full">これも学習です！高得点を目指そう！</span>
+                            <h3 class="text-lg md:text-xl font-black mt-1">🎮 発展学習：エネルギー変換Webゲームにチャレンジ！</h3>
+                        </div>
+                        <button type="button" onclick="goToSlide(0)" class="self-start sm:self-center bg-white/20 hover:bg-white/30 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i> 最初に戻る
+                        </button>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <a href="https://y05248266-create.github.io/enerugi-henkansinkeisuizyaku/" target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-amber-50 text-slate-900 p-4 rounded-xl font-black flex items-center justify-between shadow transition card-interactive">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-amber-500 text-white w-10 h-10 rounded-xl flex items-center justify-center text-xl">🃏</span>
+                                <div>
+                                    <div class="text-base">エネルギー変換神経衰弱</div>
+                                    <div class="text-xs text-slate-600 font-bold">ペアをそろえて変換をマスター！</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-up-right-from-square text-blue-600"></i>
+                        </a>
+
+                        <a href="https://y05248266-create.github.io/enerugi-henkai/" target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-emerald-50 text-slate-900 p-4 rounded-xl font-black flex items-center justify-between shadow transition card-interactive">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-emerald-600 text-white w-10 h-10 rounded-xl flex items-center justify-center text-xl">🧩</span>
+                                <div>
+                                    <div class="text-base">エネルギー変換パズル</div>
+                                    <div class="text-xs text-slate-600 font-bold">エネルギーの流れをつなげよう！</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-up-right-from-square text-blue-600"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== 固定フッター ==================== -->
+    <footer class="bg-white/95 backdrop-blur border-t-2 border-slate-200 px-4 py-3 sticky bottom-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <button id="prev-btn" onclick="prevSlide()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold px-5 py-3.5 rounded-xl text-base border-2 border-slate-300 transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 shrink-0">
+                <i class="fa-solid fa-chevron-left"></i> <span>前へ</span>
+            </button>
+
+            <div class="flex-1 max-w-md mx-2">
+                <div class="flex justify-between text-xs md:text-sm text-slate-600 font-bold mb-1">
+                    <span>学習の進み具合</span>
+                    <span id="slide-num-indicator">1 / 11</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 9.1%;"></div>
+                </div>
+            </div>
+
+            <button id="next-btn" onclick="nextSlide()" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black px-8 md:px-10 py-3.5 rounded-xl text-base md:text-lg transition shadow-lg flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
+                <span>次へ</span> <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- ==================== JavaScript メインロジック ==================== -->
+    <script>
+        // ---------- 1. スライド切り替えロジック (全11スライド) ----------
+        let currentSlide = 0;
+        const totalSlides = 11;
+
+        function goToSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                currentSlide = index;
+                updateSlideUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function updateSlideUI() {
+            for (let i = 0; i < totalSlides; i++) {
+                const slide = document.getElementById(`slide-${i}`);
+                if (slide) {
+                    slide.classList.add('hidden');
+                    slide.classList.remove('slide-active');
+                }
+            }
+
+            const activeSlide = document.getElementById(`slide-${currentSlide}`);
+            if (activeSlide) {
+                activeSlide.classList.remove('hidden');
+                setTimeout(() => activeSlide.classList.add('slide-active'), 10);
+            }
+
+            document.getElementById('slide-select').value = currentSlide;
+            document.getElementById('slide-num-indicator').innerText = `${currentSlide + 1} / ${totalSlides}`;
+            const progressPercent = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            document.getElementById('prev-btn').disabled = (currentSlide === 0);
+            document.getElementById('next-btn').disabled = (currentSlide === totalSlides - 1);
+
+            // スライド表示時のChart.js初期化
+            if (currentSlide === 6 && !countryEnergyChartInstance) {
+                initCountryEnergyChart();
+            }
+            if (currentSlide === 7 && !mixImpactChartInstance) {
+                initMixImpactChart();
+                updateMixLab();
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlideUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlideUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        document.getElementById('slide-select').addEventListener('change', (e) => {
+            currentSlide = parseInt(e.target.value, 10);
+            updateSlideUI();
+        });
+
+        document.getElementById('fullscreen-btn').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        });
+
+
+        // ---------- 2. Slide 4: ルートハイライト切り替え ----------
+        function highlightRoute(mode) {
+            const groups = {
+                gas: document.getElementById('flow-lines-gas'),
+                oil: document.getElementById('flow-lines-oil'),
+                elec: document.getElementById('flow-lines-elec')
+            };
+            Object.keys(groups).forEach(key => {
+                if (!groups[key]) return;
+                groups[key].style.opacity = (mode === 'all' || mode === key) ? '1' : '0.15';
+            });
+        }
+
+
+        // ---------- 3. Slide 6: 再生可能エネルギー5種の詳細切り替え ----------
+        const RENEW_INFOS = [
+            {
+                title: "☀️ 太陽の光（太陽光発電）",
+                desc: "太陽電池（ソーラーパネル）を使って、太陽の光エネルギーを直接電気エネルギーに変換します。住宅の屋根にも設置しやすい発電方法です。"
+            },
+            {
+                title: "🌬️ 風の力（風力発電）",
+                desc: "風の力で大きな羽根（ブレード）を回し、その回転で発電機を動かして電気をつくります。陸上だけでなく海の上（洋上風力）でも活躍しています。"
+            },
+            {
+                title: "♨️ 地球の熱（地熱発電）",
+                desc: "地下深くのマグマで熱せられた高温の蒸気を取り出し、タービンを回して発電します。天候に左右されず昼夜安定して発電できるのが強みです。"
+            },
+            {
+                title: "🌲 植物・ゴミ・動物のフンから（バイオマス発電）",
+                desc: "間伐材や生ゴミ・家畜のフンなどの生物資源（バイオマス）を燃やしたり発酵させてガスにしたりして発電します。資源の循環に役立ちます。"
+            },
+            {
+                title: "💧 川の流れの力（水力発電）",
+                desc: "高い所から低い所へ水が落ちる力（位置エネルギー・運動エネルギー）で水車を回して発電します。古くから日本で利用されてきたクリーンな発電です。"
+            }
+        ];
+
+        function selectRenewInfo(idx) {
+            document.getElementById('renew-title').innerText = RENEW_INFOS[idx].title;
+            document.getElementById('renew-desc').innerText = RENEW_INFOS[idx].desc;
+        }
+
+
+        // ---------- 4. Slide 7: 主要国の再エネ発電量比率グラフ (Chart.js) ----------
+        let countryEnergyChartInstance = null;
+        function initCountryEnergyChart() {
+            const ctx = document.getElementById('country-energy-chart');
+            if (!ctx) return;
+            countryEnergyChartInstance = new Chart(ctx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['ドイツ', 'スペイン', 'イギリス', 'フランス', 'イタリア', 'アメリカ', 'カナダ', '中国', '日本'],
+                    datasets: [
+                        {
+                            label: '再生可能エネルギー (%)',
+                            data: [43.6, 43.6, 43.1, 23.8, 41.5, 19.7, 67.9, 27.7, 20.2],
+                            backgroundColor: '#f59e0b',
+                            borderRadius: 4
+                        },
+                        {
+                            label: '化石燃料 (%)',
+                            data: [45.2, 33.9, 40.8, 9.2, 58.4, 60.8, 16.8, 67.7, 72.8],
+                            backgroundColor: '#fb7185',
+                            borderRadius: 4
+                        },
+                        {
+                            label: '原子力 (%)',
+                            data: [11.2, 22.5, 16.1, 67.0, 0.0, 19.5, 15.3, 4.7, 6.9],
+                            backgroundColor: '#10b981',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { font: { family: 'Noto Sans JP', weight: 'bold', size: 11 } }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true,
+                            ticks: { font: { family: 'Noto Sans JP', weight: 'bold', size: 11 } }
+                        },
+                        y: {
+                            stacked: true,
+                            max: 100,
+                            ticks: { font: { family: 'Noto Sans JP', weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // ---------- 5. Slide 8: 日本の電源ベストミックス体験ラボ ----------
+        let mixImpactChartInstance = null;
+
+        function initMixImpactChart() {
+            const ctx = document.getElementById('mix-impact-chart');
+            if (!ctx) return;
+            mixImpactChartInstance = new Chart(ctx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['CO₂排出指数', '発電コスト指数', '天候影響リスク'],
+                    datasets: [{
+                        data: [73, 62, 20],
+                        backgroundColor: ['#f43f5e', '#f59e0b', '#38bdf8'],
+                        borderRadius: 8,
+                        barThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 150 },
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, max: 100, ticks: { font: { size: 10, weight: 'bold' } } },
+                        y: { ticks: { font: { family: 'Noto Sans JP', size: 10, weight: 'bold' } } }
+                    }
+                }
+            });
+        }
+
+        function setMixPreset(renew, fossil, nuclear) {
+            document.getElementById('mix-renew-slider').value = renew;
+            document.getElementById('mix-fossil-slider').value = fossil;
+            document.getElementById('mix-nuclear-slider').value = nuclear;
+            updateMixLab();
+        }
+
+        function updateMixLab() {
+            const renew = parseInt(document.getElementById('mix-renew-slider').value, 10);
+            const fossil = parseInt(document.getElementById('mix-fossil-slider').value, 10);
+            const nuclear = parseInt(document.getElementById('mix-nuclear-slider').value, 10);
+            const total = renew + fossil + nuclear;
+
+            document.getElementById('mix-renew-label').innerText = `${renew} %`;
+            document.getElementById('mix-fossil-label').innerText = `${fossil} %`;
+            document.getElementById('mix-nuclear-label').innerText = `${nuclear} %`;
+
+            const totalText = document.getElementById('sim-total-pct');
+            const stabText = document.getElementById('sim-stability-text');
+            const banner = document.getElementById('mix-status-banner');
+            const cloud1 = document.getElementById('sim-co2-cloud1');
+            const cloud2 = document.getElementById('sim-co2-cloud2');
+            const sunGlow = document.getElementById('sim-sun-glow');
+
+            totalText.textContent = `${total}%`;
+
+            // SVGビジュアル連動
+            cloud1.setAttribute('opacity', Math.min(0.95, fossil / 90).toFixed(2));
+            cloud2.setAttribute('opacity', Math.min(0.95, fossil / 90).toFixed(2));
+            sunGlow.setAttribute('opacity', Math.min(1, 0.2 + renew / 80).toFixed(2));
+
+            // 指標計算
+            const co2Index = Math.min(100, Math.round(fossil * 1.0));
+            const costIndex = Math.min(100, Math.round(fossil * 0.65 + renew * 0.55 + nuclear * 0.35));
+            const weatherRisk = Math.min(100, Math.round(renew * 0.85));
+
+            if (total !== 100) {
+                totalText.setAttribute('fill', '#f87171');
+                stabText.textContent = total < 100 ? '電力不足！' : '供給過多！';
+                stabText.setAttribute('fill', '#fca5a5');
+                banner.innerText = `⚠️ 合計が ${total}% です！3つの合計が「100%」になるように調整しよう！`;
+                banner.className = 'bg-rose-500/30 border border-rose-400 text-rose-200 text-xs md:text-sm font-bold px-3 py-2 rounded-xl text-center';
+            } else {
+                totalText.setAttribute('fill', '#38bdf8');
+                stabText.textContent = '合計100% OK';
+                stabText.setAttribute('fill', '#86efac');
+                if (renew >= 40 && fossil <= 45) {
+                    banner.innerText = `✨ バランス良好！CO₂排出を大きく減らしつつ、安定した電力供給を目指せています！`;
+                    banner.className = 'bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-xs md:text-sm font-bold px-3 py-2 rounded-xl text-center';
+                } else if (fossil >= 70) {
+                    banner.innerText = `🔥 化石燃料の割合が高く（${fossil}%）、CO₂排出量と燃料輸入コストが大きい状態です。`;
+                    banner.className = 'bg-amber-500/20 border border-amber-400 text-amber-200 text-xs md:text-sm font-bold px-3 py-2 rounded-xl text-center';
+                } else {
+                    banner.innerText = `⚡ 合計100%達成！再エネが増えるとCO₂は減りますが、天候対策（蓄電池など）も重要になります。`;
+                    banner.className = 'bg-sky-500/20 border border-sky-400 text-sky-200 text-xs md:text-sm font-bold px-3 py-2 rounded-xl text-center';
+                }
+            }
+
+            if (mixImpactChartInstance) {
+                mixImpactChartInstance.data.datasets[0].data = [co2Index, costIndex, weatherRisk];
+                mixImpactChartInstance.update();
+            }
+        }
+
+        ['mix-renew-slider', 'mix-fossil-slider', 'mix-nuclear-slider'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', updateMixLab);
+        });
+
+
+        // ---------- 6. Slide 10: 理解度チェック4択クイズ ----------
+        const QUIZ_DATA = [
+            {
+                question: "【問1】 自然から直接得られる「一次エネルギー」に当てはまるものはどれでしょう？",
+                options: [
+                    "1. 都市ガス（天然ガスを加工したもの）",
+                    "2. ガソリン・灯油（石油を精製したもの）",
+                    "3. 石炭・石油・太陽光・風力",
+                    "4. 発電所でつくられた電気"
+                ],
+                answer: 2,
+                explanation: "石炭・石油・天然ガスなどの化石燃料や、太陽光・水力・風力など自然から直接得られるものが「一次エネルギー」です！",
+                hint: "スライド3の「一次エネルギーと二次エネルギー」を思い出そう！"
+            },
+            {
+                question: "【問2】 化石燃料（石炭・石油・LNG）の特徴の組み合わせとして正しいものはどれでしょう？",
+                options: [
+                    "1. 石炭は燃料費が安いが、発電時のCO₂排出量が多い",
+                    "2. 石油は燃料費が最も安く、CO₂をまったく出さない",
+                    "3. LNG（液化天然ガス）は石炭よりもCO₂排出量が多い",
+                    "4. 化石燃料は使ってもすぐ自然に再生するためなくなる心配がない"
+                ],
+                answer: 0,
+                explanation: "石炭は燃料費が安いメリットがある一方、発電時のCO₂排出量が多いデメリットがあります。LNGは化石燃料の中でCO₂排出量が少ないのが特徴です。",
+                hint: "スライド5の「化石燃料の一長一短」の表を確認しよう！"
+            },
+            {
+                question: "【問3】 2021年度の日本の発電電力量に占める「再生可能エネルギー」の割合は約何％でしょう？",
+                options: [
+                    "1. 約 5.2 %",
+                    "2. 約 20.2 %",
+                    "3. 約 43.6 %",
+                    "4. 約 67.9 %"
+                ],
+                answer: 1,
+                explanation: "日本の再エネ比率は20.2%で、化石燃料が72.8%を占めています（ドイツは約43.6%、カナダは約67.9%）。",
+                hint: "スライド7のグラフの一番右（日本）のオレンジ色の数字を思い出そう！"
+            },
+            {
+                question: "【問4】 電気ストーブや炊飯器は、電気エネルギーを主に何エネルギーに変換して利用していますか？",
+                options: [
+                    "1. 光エネルギー",
+                    "2. 動力（運動エネルギー）",
+                    "3. 信号エネルギー",
+                    "4. 熱エネルギー"
+                ],
+                answer: 3,
+                explanation: "電気ストーブや炊飯器は電気を「熱エネルギー」に、LED電球は「光」、電車は「動力」、スピーカーは「信号（音）」に変換しています！",
+                hint: "ストーブや炊飯器から出てくるものを考えよう！"
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let quizChartInstance = null;
+
+        function loadQuizQuestion() {
+            const quiz = QUIZ_DATA[currentQuizIdx];
+            document.getElementById('quiz-progress-text').innerText = `問題 ${currentQuizIdx + 1} / ${QUIZ_DATA.length}`;
+            document.getElementById('quiz-score-live').innerText = `現在のスコア: ${quizScore * 25} 点`;
+            document.getElementById('quiz-question').innerText = quiz.question;
+
+            const optionsBox = document.getElementById('quiz-options');
+            optionsBox.innerHTML = '';
+
+            const explanationEl = document.getElementById('quiz-explanation');
+            explanationEl.className = 'hidden p-4 rounded-xl border-2 text-base font-medium';
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            quiz.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left bg-slate-50 hover:bg-blue-50 active:scale-98 text-slate-900 font-bold p-4 rounded-xl border-2 border-slate-300 hover:border-blue-500 transition flex items-center justify-between group shadow-sm text-base';
+                btn.innerHTML = `<span>${optText}</span><i class="fa-solid fa-chevron-right text-sm text-blue-600 group-hover:translate-x-1 transition-transform"></i>`;
+                btn.onclick = () => answerQuiz(optIdx);
+                optionsBox.appendChild(btn);
+            });
+        }
+
+        function answerQuiz(selectedOptionIdx) {
+            const quiz = QUIZ_DATA[currentQuizIdx];
+            const explanationEl = document.getElementById('quiz-explanation');
+            const optionsBox = document.getElementById('quiz-options');
+
+            const buttons = optionsBox.querySelectorAll('button');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === quiz.answer) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                }
+            });
+
+            if (selectedOptionIdx === quiz.answer) {
+                quizScore++;
+                explanationEl.innerHTML = `⭕ <strong>大正解！</strong> ${quiz.explanation}`;
+                explanationEl.className = 'p-4 rounded-xl border-2 text-base font-bold bg-emerald-50 border-emerald-400 text-emerald-950 block';
+            } else {
+                explanationEl.innerHTML = `💡 <strong>惜しい！ヒント：</strong> ${quiz.hint}<br><span class="text-sm font-normal mt-1 inline-block">（正解は「${quiz.options[quiz.answer]}」です。${quiz.explanation}）</span>`;
+                explanationEl.className = 'p-4 rounded-xl border-2 text-base font-bold bg-amber-50 border-amber-400 text-amber-950 block';
+            }
+
+            document.getElementById('quiz-score-live').innerText = `現在のスコア: ${quizScore * 25} 点`;
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIdx++;
+            if (currentQuizIdx < QUIZ_DATA.length) {
+                loadQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-box').classList.add('hidden');
+            const resultBox = document.getElementById('quiz-result-box');
+            resultBox.classList.remove('hidden');
+
+            const finalScorePercent = (quizScore / QUIZ_DATA.length) * 100;
+            document.getElementById('quiz-final-score').innerText = `${QUIZ_DATA.length} 問中 ${quizScore} 問 正解！ (${finalScorePercent}点)`;
+
+            const msgEl = document.getElementById('quiz-feedback-msg');
+            if (finalScorePercent === 100) {
+                msgEl.innerText = "パーフェクト！エネルギー資源とエネルギー変換の仕組みを完璧にマスターしました！";
+            } else if (finalScorePercent >= 50) {
+                msgEl.innerText = "ナイスチャレンジ！次のスライドの神経衰弱・パズルゲームにも挑戦しよう！";
+            } else {
+                msgEl.innerText = "最後まで挑戦できましたね！もう一度チャレンジして満点を目指そう！";
+            }
+
+            if (finalScorePercent >= 75 && typeof confetti === 'function') {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+
+            renderResultChart(quizScore, QUIZ_DATA.length - quizScore);
+        }
+
+        function renderResultChart(correctCount, wrongCount) {
+            const ctxChart = document.getElementById('quiz-chart').getContext('2d');
+            if (quizChartInstance) quizChartInstance.destroy();
+
+            quizChartInstance = new Chart(ctxChart, {
+                type: 'doughnut',
+                data: {
+                    labels: ['正解', 'もう一度確認'],
+                    datasets: [{
+                        data: [correctCount, wrongCount],
+                        backgroundColor: ['#2563eb', '#cbd5e1'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#0f172a', font: { family: 'Noto Sans JP', weight: 'bold', size: 13 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function restartQuiz() {
+            currentQuizIdx = 0;
+            quizScore = 0;
+            document.getElementById('quiz-result-box').classList.add('hidden');
+            document.getElementById('quiz-box').classList.remove('hidden');
+            loadQuizQuestion();
+        }
+
+
+        // ---------- 7. Slide 11: セルフチェックリスト ----------
+        function toggleCheckItem(btn) {
+            const icon = btn.querySelector('.check-icon');
+            const isChecked = btn.classList.contains('border-emerald-500');
+            if (isChecked) {
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                btn.classList.add('border-slate-300', 'bg-white', 'text-slate-800');
+                icon.className = 'fa-regular fa-square text-xl text-slate-400 check-icon';
+            } else {
+                btn.classList.remove('border-slate-300', 'bg-white', 'text-slate-800');
+                btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                icon.className = 'fa-solid fa-square-check text-xl text-emerald-600 check-icon';
+            }
+        }
+
+
+        // ---------- 初期化処理 ----------
+        window.onload = function() {
+            updateSlideUI();
+            loadQuizQuestion();
+        };
+    </script>
+</body>
+</html>
